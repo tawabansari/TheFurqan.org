@@ -1,6 +1,7 @@
 ---
 import { copy, languages } from "../data/locales";
 import surahs from "../data/surahs.json";
+import { searchCopy } from "../data/search-copy.mjs";
 import "../styles/global.css";
 const {
   lang = "en",
@@ -17,6 +18,7 @@ const pageSuffix = Astro.url.pathname
   .slice(1)
   .join("/");
 const c = copy[lang];
+const sc = searchCopy[lang];
 const icon = {
   search: "M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0",
   menu: "M4 6h16M4 12h16M4 18h16",
@@ -307,6 +309,7 @@ const icon = {
             <button
               class="chip"
               data-filter={i}
+              data-hint={c.searchHints[i]}
               aria-pressed={i === 0 ? "true" : "false"}
             >
               {s}
@@ -315,14 +318,19 @@ const icon = {
         </div>
         <input
           id="query"
+          dir="auto"
           class="search-input"
           type="search"
           placeholder={c.searchHint}
           aria-label={c.search}
           autocomplete="off"
         />
-        <p class="note">{c.searchNote}</p>
-        <div id="results" aria-live="polite"></div>
+        <label class="search-exact"><input id="search-exact" type="checkbox" /> {sc.exact}</label>
+        <p id="search-status" class="note" role="status">{sc.scope}</p>
+        <p id="search-suggestion" class="note" role="status"></p>
+        <button id="search-retry" class="secondary" hidden>{sc.retry}</button>
+        <div id="results" aria-label={c.search}></div>
+        <button id="search-more" class="secondary" hidden>{sc.more}</button>
       </div>
       <section id="chapter-panel" hidden aria-labelledby="chapter-panel-title">
         <div class="picker-top">
@@ -403,7 +411,8 @@ const icon = {
           ×
         </button>
       </div>
-      <p>{c.unavailable}</p>
+      <p id="verse-preview-text" class="quran-result-text" lang="ar" dir="rtl"></p>
+      <p id="verse-preview-note" class="note"></p>
       <div class="actions">
         <a id="verse-full" class="primary">
           {lang === "fa"
@@ -452,7 +461,10 @@ const icon = {
       function section(i) {
         if (i === 0) {
           open("search", true);
-        } else info(c.sections[i], c.unavailable);
+        } else {
+          open("search");
+          document.dispatchEvent(new CustomEvent("furqan:filter", {detail:{kind:["", "root", "term", "article"][i]}}));
+        }
       }
       document.addEventListener("click", (e) => {
         const reference = e.target.closest("a[data-verse]");
@@ -471,6 +483,8 @@ const icon = {
           $("verse-full").href = reference.href;
           $("verse-chapter").href =
             "/" + lang + "/" + chapter + "/#verse-" + verse;
+          $("verse-full").hidden = $("verse-full").href === $("verse-chapter").href;
+          document.dispatchEvent(new CustomEvent("furqan:preview", {detail:{reference:reference.dataset.verse}}));
           open("verse-preview");
           return;
         }
@@ -699,11 +713,8 @@ const icon = {
       $("verse").addEventListener("input", () => {
         $("verse-notice").textContent = "";
       });
-      function passage(ch, v, notice = "") {
-        info(
-          c.visit + " " + ch + ":" + v,
-          [notice, c.unavailable].filter(Boolean).join(" "),
-        );
+      function passage(ch, v) {
+        location.href = "/" + lang + "/" + ch + "/#verse-" + v;
       }
       $("jump").onsubmit = (e) => {
         e.preventDefault();
@@ -714,60 +725,13 @@ const icon = {
           $("verse-notice").textContent,
         );
       };
-      let filter = 0;
       function normalize(s) {
         return s
           .toLowerCase()
           .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
           .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
       }
-      function results() {
-        const q = normalize($("query").value.trim());
-        $("results").replaceChildren();
-        if (!q) return;
-        const ref = q.match(/^(\d{1,3})\s*[:：]\s*(\d{1,3})$/);
-        if (ref) {
-          const ch = Number(ref[1]),
-            v = Number(ref[2]);
-          if (ch >= 1 && ch <= 114 && v >= 1 && v <= surahs[ch - 1].ayahs) {
-            const b = document.createElement("button");
-            b.className = "result";
-            b.textContent = c.visit + " " + ch + ":" + v;
-            b.onclick = () => passage(ch, v);
-            $("results").append(b);
-            return;
-          }
-        }
-        c.sections.forEach((s, i) => {
-          if (filter !== 0 && ![1, 2, 3, 5].includes(filter)) return;
-          if (filter && [1, 2, 3, 5][i] !== filter) return;
-          if (q && !normalize(s + " " + c.descriptions[i]).includes(q)) return;
-          const b = document.createElement("button");
-          b.className = "result";
-          b.textContent = s;
-          b.onclick = () => section(i);
-          $("results").append(b);
-        });
-        if (!$("results").children.length) {
-          const p = document.createElement("p");
-          p.className = "note";
-          p.textContent = c.resultEmpty;
-          $("results").append(p);
-        }
-      }
-      $("query").oninput = results;
-      document.querySelectorAll("[data-filter]").forEach(
-        (b) =>
-          (b.onclick = () => {
-            filter = Number(b.dataset.filter);
-            $("query").placeholder = c.searchHints[filter];
-            document
-              .querySelectorAll("[data-filter]")
-              .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-            results();
-          }),
-      );
-      results();
     </script>
+    <script>import "../scripts/search.js";</script>
   </body>
 </html>

@@ -1,5 +1,7 @@
 ---
 import Home from "../../../components/Home.astro";
+import { quranText } from "../../../lib/quran";
+import { searchCopy } from "../../../data/search-copy.mjs";
 import references from "../../../data/references.json";
 import { copy } from "../../../data/locales";
 export function getStaticPaths() {
@@ -17,7 +19,8 @@ const title = `${copy[lang].verse} ${chapter}:${verse}`;
 <Home lang={lang} pageTitle={title}>
   <article class="reading-page">
     <h1>{title}</h1>
-    <p>{copy[lang].unavailable}</p>
+    <p class="quran-result-text" lang="ar" dir="rtl">{quranText(`${chapter}:${verse}`)}</p>
+    <p class="note">{searchCopy[lang].noTranslation}</p>
     <a class="primary" href={`/${lang}/${chapter}/#verse-${verse}`}>
       {copy[lang].chapter} {chapter}
     </a>

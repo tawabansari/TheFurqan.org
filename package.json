@@ -6,12 +6,21 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "search:index": "node scripts/build-search.mjs",
+    "predev": "npm run search:index",
+    "prebuild": "npm run search:index",
+    "test": "node --test tests/*.test.mjs",
+    "check:search": "node scripts/check-search.mjs"
   },
   "engines": {
     "node": ">=22.12.0"
   },
   "dependencies": {
     "astro": "7.3.2"
+  },
+  "devDependencies": {
+    "htmlparser2": "10.0.0",
+    "pagefind": "1.5.2"
   }
 }

@@ -1,7 +1,8 @@
 ---
 import Home from "../../../components/Home.astro";
 import surahs from "../../../data/surahs.json";
-import references from "../../../data/references.json";
+import { quranText } from "../../../lib/quran";
+import { searchCopy } from "../../../data/search-copy.mjs";
 import { copy } from "../../../data/locales";
 export function getStaticPaths() {
   return ["en", "fa", "ar"].flatMap((lang) =>
@@ -22,19 +23,18 @@ const title =
     <h1>
       {surah.number}. {title}
     </h1>
-    <p>{copy[lang].unavailable}</p>
+    <p class="note">{searchCopy[lang].noTranslation}</p>
     <p>
       {copy[lang].verse}: {surah.ayahs}
     </p>
-    {references
-      .filter((r) => r[0] === surah.number)
-      .map(([ch, v]) => (
-        <p id={`verse-${v}`}>
-          <a href={`/${lang}/${ch}/${v}/`}>
-            {copy[lang].visit} {ch}:{v}
-          </a>
-        </p>
+    <div class="chapter-verses">
+      {Array.from({length:surah.ayahs}, (_, i) => i + 1).map(v => (
+        <section class="reader-verse" id={`verse-${v}`} aria-label={`${surah.number}:${v}`}>
+          <a class="verse-reference" href={`#verse-${v}`} dir="ltr">{surah.number}:{v}</a>
+          <p class="quran-result-text" lang="ar" dir="rtl">{quranText(`${surah.number}:${v}`)}</p>
+        </section>
       ))}
+    </div>
     <a class="secondary" href={`/${lang}/chapters/`}>
       {copy[lang].chapter}
     </a>

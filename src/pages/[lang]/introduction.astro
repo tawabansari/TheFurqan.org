@@ -1,5 +1,6 @@
 ---
 import { quranText, renderQuran } from "../../lib/quran";
+import { articleSearch } from "../../lib/article-search.mjs";
 import Home from "../../components/Home.astro";
 import enContent from "../../content/introduction-en.html?raw";
 import arContent from "../../content/introduction-ar.html?raw";
@@ -17,9 +18,8 @@ const title = isIntro
       fa: "روش ترجمه و تأمل",
       ar: "منهج الترجمة والتأمّل",
     }[lang];
-const body = renderQuran(
-  lang === "en" ? enContent : lang === "fa" ? faContent : arContent,
-);
+const indexed = articleSearch(lang === "en" ? enContent : lang === "fa" ? faContent : arContent, kind, lang, title);
+const body = renderQuran(indexed.html);
 const invocation = {
   en: "By name of The God, The Merciful, The Compassionate",
   fa: "به نام آن معبود یگانه فرابخشاینده فرامهربان",

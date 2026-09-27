@@ -1048,3 +1048,41 @@ select,
     grid-column: 1 / -1;
   }
 }
+
+/* Search uses the same semantic colors as the reader, in both themes. */
+.search-exact {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  width: fit-content;
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+}
+.search-exact input { width: 18px; height: 18px; accent-color: var(--accent); }
+#search-suggestion:empty { display: none; }
+#search-suggestion button { min-height: 44px; }
+.search-result { padding: 1.25rem 0; border-top: 1px solid var(--border); }
+.search-result h3 { margin: 0.4rem 0; font: inherit; font-weight: 600; }
+.search-result a { text-decoration: underline; text-underline-offset: 0.2em; }
+.search-result p { margin: 0.7rem 0 0; overflow-wrap: anywhere; }
+.match-label { color: var(--muted); font-size: 0.8rem; }
+.quran-result-text {
+  font-family: var(--font-quran);
+  color: var(--quran);
+  font-size: 1.2rem;
+  line-height: 2.35;
+  text-align: start;
+}
+.editorial-result-text { font-size: 0.95rem; }
+.editorial-result-text:lang(ar), .editorial-result-text:lang(fa) { font-family: var(--font-arabic); }
+.reader-verse { padding-block: 1.1rem; border-top: 1px solid var(--border); scroll-margin-top: 1rem; }
+.reader-verse .quran-result-text { margin-block: 0.5rem; }
+.verse-reference { font-size: 0.85rem; color: var(--muted); display: inline-block; }
+.reader-verse:target, .search-passage-match {
+  background: var(--soft);
+  box-shadow: 0 0 0 0.7rem var(--soft);
+  border-radius: 4px;
+  scroll-margin-top: 2rem;
+}
+#search-more, #search-retry { min-height: 44px; margin-block: 0.75rem; }

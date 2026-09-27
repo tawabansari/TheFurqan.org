@@ -4,7 +4,7 @@ A multilingual Qur’an learning platform with concise reflections, interactive 
 
 ## Development
 
-Minimal static Astro foundation; homepage design and content are still to be developed.
+Static Astro site with shared English, Persian, and Arabic layouts. Content is in development.
 
 Use Node.js 24.19.0 (also specified in `.node-version`).
 
@@ -34,7 +34,7 @@ Licensing for original content and source code is pending; third-party dependenc
 - `src/styles/global.css`: shared semantic theme colors, typography and responsive layout.
 - `src/components/Quotation.astro`: separate Qur’an, hadith and other quotation treatments, with mandatory labels and references.
 - Theme and six text sizes (80–130%) persist locally in the browser; no account required.
-- Search currently finds section entries and recognizes verse references. Chapter/verse selection validates against chapter lengths. Reading content, topic/root indexing, bookmarks and reading history are not yet implemented; the UI identifies these as unavailable.
+- Search indexes the supplied Arabic Qur’an and published introduction/methodology prose. All 114 chapters display the master text; translations, verse commentary, root/topic studies, bookmarks and reading history remain in development.
 - Homepage copy is a design draft and needs editorial review in each language.
 - Fonts are self-hosted; their individual OFL notices are in `public/fonts/`.
 
@@ -42,7 +42,7 @@ Change shared theme variables rather than adding page-specific light/dark overri
 
 ## Search roadmap and editorial conventions
 
-Search has its own future development phase. Keep search data local to this project. Plan shared identifiers for verses, roots and topics; independently authored language versions; multilingual aliases, common translations and spelling variants. Ranking should favor the page language without excluding strong matches in other languages. Search aliases are discovery aids, not assertions of correct translations. Advanced matching is not implemented yet.
+Search runs in the browser with locally hosted Pagefind indexes. The Arabic corpus is available from every interface; editorial prose is searched in the current page language. English and Persian editorial matches precede Arabic corpus matches in All; the Arabic interface starts with the Qur’an. Cross-language concept matching and parallel translated results require reviewed aliases and corresponding content. No automatic translation or semantic inference is claimed. Search aliases are discovery aids, not assertions of correct translations.
 
 In English, the definite article is part of divine names: write **The God** and **The One God** with capitalized **The**.
 
@@ -54,7 +54,7 @@ The English and Farsi introduction and methodology were adapted from the origina
 
 Keep the introduction address `/[lang]/introduction/`, with the descriptive heading “About The Furqan.” The methodology lives at `/[lang]/methodology/`; both lead to `/[lang]/chapters/`.
 
-All 114 chapters have placeholder pages per language. The 11 distinct cited verses currently have placeholders generated from `src/data/references.json`. Add further references there until the complete verse corpus is introduced. A verse uses `/[lang]/[chapter]/[verse]/`; its chapter anchor is `#verse-[verse]`. Reference links are ordinary anchors enhanced with a preview dialog. Modified clicks remain normal browser navigation.
+All 114 chapters display the supplied Arabic master, with every verse at `/[lang]/[chapter]/#verse-[verse]`. Search and the chapter/verse picker use these existing chapter anchors. The 11 cited standalone verse routes `/[lang]/[chapter]/[verse]/` remain compatible and now display the master text. Their list is `src/data/references.json`. Reference links are ordinary anchors enhanced with a preview dialog; modified clicks remain normal browser navigation. This change does not migrate URL formats. Translation/commentary notices describe content still to be added.
 
 Invocation rule: English **By name of The God, The Merciful, The Compassionate**; Farsi **به نام آن معبود یگانه فرابخشاینده فرامهربان**.
 
@@ -65,3 +65,38 @@ Development `noindex` remains enabled. Review it before public launch; a page ti
 All Arabic Quran quotations must come from `src/data/quran-uthmani.txt`, the user-supplied Tanzil Uthmani Minimal 1.1 master. Preserve spelling, marks, and its copyright block exactly. Use `quranText("3:7")` in Astro or `{{quran:3:7}}` in imported article HTML, rendered through `renderQuran`. Excerpts must be exact substrings of the master and labeled as excerpts. Never paste alternate Quran text into content or use quotation slots for Quran text. Some chapter-opening records include the basmala; do not silently remove it.
 
 Source: [Tanzil Project](https://tanzil.net), Copyright 2007–2026, Creative Commons Attribution 3.0 with the supplied verbatim-use notice. Article translations are separate editorial content.
+
+## Local search development
+
+`npm run dev` and `npm run build` generate `public/_search/` before Astro starts. Generated search files are ignored by Git and deployed as static assets. No external search service, account, database, API key, or environment variable is needed. Query data stays in this site’s URLs/browser; the application sends no searches to a third-party search API.
+
+- `scripts/search-records.mjs`: published-record adapters for the master text and the six existing guide pages.
+- `src/lib/article-search.mjs`: derives passage IDs identically for rendered HTML and search. Explicit paragraph IDs are preferred for stable long-term links; generated IDs change when text changes. Qur’an quotations and their translations are excluded from editorial records.
+- `src/lib/search-core.mjs`: normalization, references, excerpt selection, typo suggestions, exact phrases, and reviewed alias lookup. Normalization affects matching only, never the displayed master.
+- `src/data/search-catalog.json`: empty versioned registry for future root/term/topic IDs, labels and multilingual aliases. An entity with no published target produces no result. Cross-language aliases currently resolve to an existing target in the interface language; parallel-language ranking remains future work.
+- `src/scripts/search.js`: lazy index loading, filters and hints, explicit spelling suggestions, verse previews, pagination, shareable queries, loading/empty/error states, and retry. Exact phrases use a separately loaded corpus and ignore vowel marks/diacritics while preserving word order and complete words. The full corpus is not loaded for ordinary searches.
+- `src/pages/data/quran/[chapter].json.ts`: small per-chapter preview files, with text taken directly from the master.
+
+Future concept shape (example only; do not publish unreviewed translations):
+
+```json
+{
+  "id": "topic:stable-id",
+  "kind": "topic",
+  "labels": {"en": "Reviewed title"},
+  "aliases": {"en": ["Reviewed alternate wording"]},
+  "recordIds": []
+}
+```
+
+When adding a new content type, extend the published-record adapter with its real page URL, stable record ID, shared `entityId`, language, kind, text, and reviewed root/topic IDs. Add those real record IDs to the catalog only after the pages exist. Update category availability from published records and extend destination checks. Tags cannot supply missing content or establish root associations by themselves.
+
+Validation:
+
+```sh
+npm test
+npm run build
+npm run check:search
+```
+
+The checks cover Unicode/numeral equivalence, invalid references, verse ranges, explicit typo suggestions, unpublished alias targets, quotation/editorial separation, real generated indexes in all three interfaces, exact master text, and every verse/passage destination. The site’s development `noindex` policy remains unchanged.

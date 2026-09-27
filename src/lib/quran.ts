@@ -1,15 +1,8 @@
 import master from "../data/quran-uthmani.txt?raw";
+import surahs from "../data/surahs.json";
+import { parseMaster } from "./quran-data.mjs";
 // Preserve the supplied Tanzil Uthmani Minimal master verbatim.
-const verses = new Map<string, string>();
-for (const line of master.split(/\r?\n/)) {
-  const match = line.match(/^(\d+)\|(\d+)\|(.+)$/);
-  if (match) {
-    const key = `${match[1]}:${match[2]}`;
-    if (verses.has(key)) throw new Error(`Duplicate Quran verse ${key}`);
-    verses.set(key, match[3]);
-  }
-}
-if (verses.size !== 6236) throw new Error("Incomplete Quran master");
+const verses = parseMaster(master, surahs);
 export function quranText(reference: string, excerpt?: string): string {
   const text = verses.get(reference);
   if (!text) throw new Error(`Unknown Quran verse ${reference}`);

@@ -147,3 +147,6 @@ vite.config.ts.timestamp-*
 dist/
 .sites-runtime/
 .DS_Store
+
+# Generated local search bundles
+public/_search/
