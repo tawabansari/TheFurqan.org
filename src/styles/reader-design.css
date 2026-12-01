@@ -224,3 +224,25 @@ html.reader-colors-ready body:has(.quran-reader) *::after {
 @media print {
   .quran-reader :is(.quran-result-text, .reader-basmala) { font-family: "Amiri Quran", serif; color: black; }
 }
+
+#reader-navigation .reader-chapter-list button {
+  display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: .75rem;
+}
+#reader-navigation .chapter-picker-count {
+  display: inline-flex; align-items: baseline; justify-content: center; gap: .3rem;
+  min-width: 4.5rem; padding: .2rem .5rem; border: 1px solid var(--reader-hairline);
+  border-radius: 20px; background: var(--reader-paper); color: var(--muted);
+}
+#reader-navigation .chapter-picker-count b { font-weight: 500; font-size: .85rem; color: var(--reader-brass); font-variant-numeric: tabular-nums; }
+#reader-navigation .chapter-picker-count small { font-size: .65rem; }
+#reader-navigation .chapter-picker-local { justify-self: end; }
+@media (max-width: 450px) {
+  #reader-navigation .reader-chapter-list button { gap: .35rem; padding-inline: .3rem; }
+  #reader-navigation .chapter-picker-arabic { gap:.3rem; }
+  #reader-navigation .chapter-picker-number { min-width: 1.2rem; }
+  #reader-navigation .chapter-picker-count { min-width: 3.5rem; padding-inline:.3rem; }
+}
+@media (max-width:360px) {
+  #reader-jump #reader-surah { min-width: 6rem; width: 6rem; }
+  #reader-jump #reader-verse-input { width: 3rem; }
+}

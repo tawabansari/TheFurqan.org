@@ -1102,3 +1102,31 @@ select,
 }
 
 #furqan-control-help{position:fixed;z-index:10000;max-width:min(300px,calc(100vw - 16px));padding:.4rem .65rem;border:1px solid var(--border);border-radius:5px;background:var(--text);color:var(--bg);font: .85rem/1.6 var(--font-arabic),sans-serif;pointer-events:none;box-shadow:0 3px 12px #0003}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* Original Forqan emblem: the viewport excludes the old Latin wordmark. */
+.brand .brand-symbol {
+  display: inline-block;
+  width: 44px;
+  height: 27px;
+  flex: 0 0 44px;
+  background-color: #806123;
+  -webkit-mask: url('/brand/forqan-original.png') center -3px / 44px 44px no-repeat;
+  mask: url('/brand/forqan-original.png') center -3px / 44px 44px no-repeat;
+}
+html[data-theme="dark"] .brand .brand-symbol { background-color: #d2b579; }
+@media (max-width:700px) {
+  .brand .brand-symbol {
+    width: 30px; height: 18px; flex-basis: 30px;
+    -webkit-mask-size: 30px 30px; mask-size: 30px 30px;
+    -webkit-mask-position: center -2px; mask-position: center -2px;
+  }
+  .brand .brand-separator { display:none; }
+}
+@media (max-width:400px) {
+  .brand .brand-english, .brand .brand-arabic { font-size:.85rem; }
+}
+@media (max-width:360px) {
+  html[lang="fa"] .brand .brand-english,
+  html[lang="ar"] .brand .brand-english,
+  html[lang="en"] .brand .brand-arabic { display: none; }
+}
