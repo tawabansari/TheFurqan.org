@@ -21,8 +21,8 @@ const title = isIntro
 const indexed = articleSearch(lang === "en" ? enContent : lang === "fa" ? faContent : arContent, kind, lang, title);
 const body = renderQuran(indexed.html);
 const invocation = {
-  en: "By name of The God, The Merciful, The Compassionate",
-  fa: "به نام آن معبود یگانه فرابخشاینده فرامهربان",
+  en: "In the name of The God, the Entirely Merciful, the Especially Merciful.",
+  fa: "به نام آن معبود یگانه؛ فرارحمن، با رحمت فراگیر؛ فرارحیم، با رحمت ویژه.",
   ar: quranText("1:1"),
 }[lang];
 ---

@@ -1,4 +1,5 @@
 ---
+import { principlesCopy } from "../data/principles";
 import { copy, languages } from "../data/locales";
 import surahs from "../data/surahs.json";
 import { searchCopy } from "../data/search-copy.mjs";
@@ -19,6 +20,7 @@ const pageSuffix = Astro.url.pathname
   .join("/");
 const c = copy[lang];
 const sc = searchCopy[lang];
+const pc = principlesCopy[lang];
 const icon = {
   search: "M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0",
   menu: "M4 6h16M4 12h16M4 18h16",
@@ -162,6 +164,7 @@ const icon = {
                     {c.sections[i]}
                   </button>
                 ))}
+                <a class="chip" href={`/${lang}/principles/`}>{pc.title}</a>
               </div>
             </div>
           </section>
@@ -170,7 +173,7 @@ const icon = {
               <h2 id="explore">{c.explore}</h2>
               <p>{c.exploreNote}</p>
             </div>
-            <div class="cards">
+            <div class="cards cards-with-principles">
               {c.sections.map((title, i) => (
                 <button class="card" data-section={i}>
                   <div class="card-top">
@@ -183,6 +186,10 @@ const icon = {
                   <p>{c.descriptions[i]}</p>
                 </button>
               ))}
+              <a class="card" href={`/${lang}/principles/`}>
+                <div class="card-top"><span>{pc.number}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon.arrow} /></svg></div>
+                <h3>{pc.title}</h3><p>{pc.description}</p>
+              </a>
             </div>
           </section>
           <section class="trust" id="approach">
@@ -224,6 +231,7 @@ const icon = {
           {c.sections.map((s, i) => (
             <button data-section={i}>{s}</button>
           ))}
+          <a href={`/${lang}/principles/`}>{pc.title}</a>
         </div>
         <div>
           <h3>{c.your}</h3>

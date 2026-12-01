@@ -1,0 +1,23 @@
+---
+import Home from "../../components/Home.astro";
+import { principlesCopy } from "../../data/principles";
+export function getStaticPaths() {
+  return ["en", "fa", "ar"].map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as keyof typeof principlesCopy;
+const c = principlesCopy[lang];
+---
+<Home lang={lang} pageTitle={c.title} description={c.description}>
+  <article class="reading-page">
+    <h1>{c.title}</h1>
+    <div class="prose">
+      <p>{c.note}</p>
+      <h2>{c.status}</h2>
+      <p>{c.preparation}</p>
+    </div>
+    <nav class="reading-next" aria-label={c.title}>
+      <a class="entry" href={`/${lang}/methodology/`}><strong>{c.methodology}</strong><span aria-hidden="true">↗</span></a>
+      <a class="entry" href={`/${lang}/chapters/`}><strong>{c.chapters}</strong><span aria-hidden="true">↗</span></a>
+    </nav>
+  </article>
+</Home>

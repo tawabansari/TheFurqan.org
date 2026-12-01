@@ -33,7 +33,10 @@ for(const lang of [language]) {
       assert.equal(r.meta.kind,name==='quran'?'quran':'article');
       if(name==='quran')assert.equal(r.meta.text,master.get(r.meta.id));
     }
-    if(lang==='en' && name==='editorial')assert.equal(found.results.length,4,'Guide title must not match every paragraph');
+    if(lang==='en' && name==='editorial') {
+      const matches=await Promise.all(found.results.map(r=>r.data()));
+      for(const match of matches) assert(normalize(match.meta.text).includes('translation'), 'Guide title must not match a paragraph without the searched word');
+    }
     console.log(`${lang}: ${name} "${q}" → ${found.results.length} results`);
   }
   const marked=await quranEngine.search(normalize('الرَّحْمَٰنِ'));
@@ -78,4 +81,4 @@ for(const record of editorial){
   assert(node,`Missing anchor ${record.url}`);
   assert.equal(DomUtils.textContent(node).replace(/\s+/g,' ').trim(),record.text);
 }
-console.log('Verified all 18,708 localized verse anchors, 114 preview files, and 69 editorial passage links.');
+console.log(`Verified all 18,708 localized verse anchors, 114 preview files, and ${editorial.length} editorial passage links.`);
