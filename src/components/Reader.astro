@@ -1,0 +1,54 @@
+---
+import surahs from '../data/surahs.json';
+import {quranText} from '../lib/quran';
+import {splitOpening} from '../lib/reader.mjs';
+import {readerCopy} from '../data/reader-copy';
+import '../styles/reader.css';
+import '../styles/reader-design.css';
+const {lang, surah, verse} = Astro.props;
+const c = readerCopy[lang as keyof typeof readerCopy];
+const labels = lang === 'fa' ? {plain:'کپی متن عربی',translated:'کپی متن عربی با ترجمه',reflected:'کپی متن عربی با ترجمه و تاویل',print:'چاپ',pdf:'ذخیره PDF'} : lang === 'ar' ? {plain:'نسخ النص العربي',translated:'نسخ النص العربي والترجمة',reflected:'نسخ النص العربي والترجمة والتأويل',print:'طباعة',pdf:'حفظ PDF'} : {plain:'Copy Arabic text',translated:'Copy Arabic and translation',reflected:'Copy Arabic, translation and interpretation',print:'Print',pdf:'Save PDF'};
+const name = (s) => lang === 'fa' ? s.faName : lang === 'ar' ? s.arName : s.enName;
+const numbers = verse ? [verse] : Array.from({length:surah.ayahs},(_,i)=>i+1);
+const opening = splitOpening(quranText(`${surah.number}:1`),surah.number,1,quranText('1:1')).opening;
+---
+<section class="quran-reader" data-chapter={surah.number} data-lang={lang} data-single={verse || ''}>
+ <div class="reader-toolbar">
+  <div class="reader-topline">
+   <div class="reader-modes" aria-label={c.reading}><button data-reader-mode="reading" aria-pressed="true">{c.reading}</button><button data-reader-mode="reflection" aria-pressed="false">{c.reflection}</button></div>
+   <button data-reader-open="reader-settings">{c.settings}</button>
+  </div>
+  <div class="reader-navigation-row">
+
+   <form id="reader-jump"><label>{c.chapter}<button type="button" id="reader-surah" data-reader-open="reader-navigation" value={surah.number} aria-label={c.chapter} aria-haspopup="dialog">{surah.number}. {name(surah)} <span aria-hidden="true">⌄</span></button></label><label>{c.verse}<input id="reader-verse-input" aria-label={c.verse} placeholder="2:255" value={verse || 1} inputmode="text" dir="ltr"/></label><button>{c.go}</button></form>
+
+   <button data-reader-open="reader-find">{c.find}</button>
+
+
+  </div>
+ </div>
+ <h1 class="reader-sr-only">{surah.number}. {name(surah)}{verse ? ` ${surah.number}:${verse}` : ""}</h1>
+ <p class="reader-status" role="status" id="reader-status"></p>
+ <p id="reflection-notice" hidden>{c.pending}</p>
+ {opening && (!verse || verse===1) && <p class="reader-basmala" lang="ar" dir="rtl" aria-label={c.opening}>{opening}</p>}
+ <div class="chapter-verses">{numbers.map(v => <section class="reader-verse" id={`verse-${v}`} data-verse={v} tabindex="0" aria-label={`${surah.number}:${v}`}>
+  <div class="verse-actions"><a class="verse-reference" href={`/${lang}/${surah.number}/${v}/`} dir="ltr">{surah.number}:{v}</a><button class="verse-icon" data-copy={v} aria-label={c.copy} data-tooltip={c.copy}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/></svg></button><button class="verse-icon" data-verse-bookmark={v} aria-label={c.bookmark} data-tooltip={c.bookmark} aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button class="verse-icon" data-more={v} aria-label={labels.print} data-tooltip={labels.print}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11h1"/></svg></button><button class="verse-icon" data-pdf={v} aria-label={labels.pdf} data-tooltip={labels.pdf}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></button><span class="selection-label" hidden>{c.selected}</span></div>
+  <p class="quran-result-text" lang="ar" dir="rtl">{splitOpening(quranText(`${surah.number}:${v}`),surah.number,v,quranText('1:1')).text}</p>
+ </section>)}</div>
+ <nav class="reader-bottom">{surah.number>1 && <a href={`/${lang}/${surah.number-1}/`}>{name(surahs[surah.number-2])}</a>}<a href={`/${lang}/chapters/`}>{c.chapter}</a>{surah.number<114 && <a href={`/${lang}/${surah.number+1}/`}>{name(surahs[surah.number])}</a>}</nav>
+</section>
+<dialog id="reader-settings" aria-labelledby="reader-settings-title"><div class="dialog-head"><h2 id="reader-settings-title">{c.settings}</h2><button data-reader-close aria-label={c.close}>×</button></div>
+
+ {['arabicSize','transliterationSize','translationSize','lines','gap'].map(key=><label class="reader-setting" hidden={key === "transliterationSize" || key === "translationSize"}>{c[key]}<input data-setting={key} disabled={key === "transliterationSize" || key === "translationSize"} type="range" min="-5" max="5" step="1" value="0"/><output data-output={key}>{c.default}</output></label>)}
+ <label class="reader-setting">{c.width}<select data-setting="width"><option value="normal">{c.normal}</option><option value="wide">{c.wide}</option></select></label>
+ <label class="reader-setting">{c.theme}<select data-setting="theme"><option value="system">{c.system}</option><option value="light">{c.light}</option><option value="dark">{c.dark}</option></select></label>
+ <label class="reader-setting">{lang==='fa'?'رنگ اعراب':lang==='ar'?'لون الحركات':'Vowel mark colors'}<select data-setting="coloredMarks"><option value="true">{lang==='fa'?'اعراب رنگی':lang==='ar'?'حركات ملونة':'Colored marks'}</option><option value="false">{lang==='fa'?'تک‌رنگ':lang==='ar'?'لون واحد':'Single color'}</option></select></label><p class="note">{lang==='fa'?'رنگ اعراب برای نمایش است؛ نشان‌دهندهٔ قواعد تجوید نیست.':lang==='ar'?'ألوان الحركات للعرض وليست ترميزًا لأحكام التجويد.':'Mark colors are visual styling, not tajweed notation.'}</p>
+ <button id="reader-reset">{c.reset}</button> <fieldset><legend>{c.layers}</legend><label><input type="checkbox" checked disabled/> {c.arabic}</label><label><input type="checkbox" disabled/> {c.transliteration} — {c.unavailable}</label><label><input type="checkbox" disabled/> {c.translation} — {c.unavailable}</label></fieldset>
+</dialog>
+<dialog id="reader-navigation"><div class="dialog-head"><h2>{c.chapter}</h2><button data-reader-close aria-label={c.close}>×</button></div><input id="reader-chapter-search" type="search" aria-label={c.search} placeholder={c.search}/><div class="reader-chapter-list">{surahs.map(s=><button type="button" data-select-chapter={s.number} data-chapter-option={`${s.number} ${s.enName} ${s.faName} ${s.arName} ${s.aliases}`} aria-current={s.number===surah.number?'page':undefined}><span class="chapter-picker-arabic" lang="ar" dir="rtl"><bdi class="chapter-picker-number">{s.number}</bdi><strong>{s.arName}</strong></span><span class="chapter-picker-local" lang={lang} dir={lang==='en'?'ltr':'rtl'}>{lang!=='ar' && <strong>{name(s)}</strong>}<small>{lang==='fa'?s.faMeaning:lang==='en'?s.enMeaning:`${s.ayahs} ${c.verses}`}</small></span></button>)}</div></dialog>
+<dialog id="reader-find"><div class="dialog-head"><h2>{c.find}</h2><button data-reader-close aria-label={c.close}>×</button></div><input id="reader-find-input" type="search" aria-label={c.find}/><label class="search-exact"><input id="reader-find-exact" type="checkbox"/>{lang==='fa'?'عبارت دقیق':lang==='ar'?'عبارة مطابقة':'Exact phrase'}</label><p class="note">{lang==='fa'?'فقط متن عربی همین سوره؛ جستجوی واژه‌ها، عبارت یا شماره آیه.':lang==='ar'?'النص العربي لهذه السورة فقط؛ كلمات أو عبارة أو مرجع آية.':'Arabic text of this chapter only; words, phrase, or verse reference.'}</p><p id="reader-find-suggestion"></p><p id="reader-find-count" role="status"></p><div id="reader-find-results"></div></dialog>
+<dialog id="reader-bookmarks"><div class="dialog-head"><h2>{c.bookmarks}</h2><button data-reader-close aria-label={c.close}>×</button></div><div id="reader-bookmark-list"></div></dialog>
+<dialog id="reader-more"><div class="dialog-head"><h2 id="reader-more-title"></h2><button data-reader-close aria-label={c.close}>×</button></div><fieldset><legend>{c.range}</legend><label>{c.from}<input id="reader-from" type="number" min="1" max={surah.ayahs}/></label><label>{c.to}<input id="reader-to" type="number" min="1" max={surah.ayahs}/></label><button id="reader-select">{c.select}</button><button id="reader-clear">{c.clear}</button></fieldset><button id="reader-print">{labels.print}</button><button id="reader-pdf">{labels.pdf}</button><p id="reader-export-status" role="status"></p></dialog>
+<dialog id="reader-copy" aria-labelledby="reader-copy-title"><div class="dialog-head"><h2 id="reader-copy-title">{c.copy}</h2><button data-reader-close aria-label={c.close}>×</button></div><div class="reader-copy-options"><button id="reader-copy-link">{c.link}</button><button id="reader-copy-arabic">{labels.plain}</button><button disabled>{labels.translated}</button><button disabled>{labels.reflected}</button></div><p class="note">{c.translation} / {c.reflection}: {c.unavailable}</p></dialog>
+<script type="application/json" id="reader-config" set:html={JSON.stringify({c,surahs,labels})}/>
+<script>import '../scripts/reader.js';</script>

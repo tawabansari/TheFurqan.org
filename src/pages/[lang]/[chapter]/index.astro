@@ -1,4 +1,5 @@
 ---
+import Reader from "../../../components/Reader.astro";
 import Home from "../../../components/Home.astro";
 import surahs from "../../../data/surahs.json";
 import { quranText } from "../../../lib/quran";
@@ -18,25 +19,4 @@ const title =
   lang === "en" ? surah.enName : lang === "fa" ? surah.faName : surah.arName;
 ---
 
-<Home lang={lang} pageTitle={title}>
-  <section class="reading-page">
-    <h1>
-      {surah.number}. {title}
-    </h1>
-    <p class="note">{searchCopy[lang].noTranslation}</p>
-    <p>
-      {copy[lang].verse}: {surah.ayahs}
-    </p>
-    <div class="chapter-verses">
-      {Array.from({length:surah.ayahs}, (_, i) => i + 1).map(v => (
-        <section class="reader-verse" id={`verse-${v}`} aria-label={`${surah.number}:${v}`}>
-          <a class="verse-reference" href={`#verse-${v}`} dir="ltr">{surah.number}:{v}</a>
-          <p class="quran-result-text" lang="ar" dir="rtl">{quranText(`${surah.number}:${v}`)}</p>
-        </section>
-      ))}
-    </div>
-    <a class="secondary" href={`/${lang}/chapters/`}>
-      {copy[lang].chapter}
-    </a>
-  </section>
-</Home>
+<Home lang={lang} pageTitle={title}><Reader lang={lang} surah={surah}/></Home>

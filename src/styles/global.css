@@ -1100,3 +1100,5 @@ select,
 @media (min-width: 951px) and (max-width: 1199px) {
   .cards-with-principles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+#furqan-control-help{position:fixed;z-index:10000;max-width:min(300px,calc(100vw - 16px));padding:.4rem .65rem;border:1px solid var(--border);border-radius:5px;background:var(--text);color:var(--bg);font: .85rem/1.6 var(--font-arabic),sans-serif;pointer-events:none;box-shadow:0 3px 12px #0003}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}

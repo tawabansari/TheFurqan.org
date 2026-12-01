@@ -40,6 +40,7 @@ const icon = {
     <meta name="description" content={description || c.trustText} />
     <title>{pageTitle ? `${pageTitle} | The Furqan · الفرقان` : "The Furqan · الفرقان"}</title>
     <link rel="icon" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/FurqanQuran.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>
       try {
         const t = localStorage.getItem("furqan-theme");
@@ -445,6 +446,7 @@ const icon = {
         </a>
       </div>
     </dialog>
+    <script>import '../scripts/tooltips.js';</script>
     <script define:vars={{ c, surahs, lang }}>
       const $ = (id) => document.getElementById(id);
       let trigger = null;
@@ -513,6 +515,26 @@ const icon = {
         if (b.dataset.section !== undefined) section(Number(b.dataset.section));
         if (b.dataset.info) {
           const k = b.dataset.info;
+          if (k === "bookmarks" || k === "resume") {
+            let refs = [];
+            try {
+              if (k === "bookmarks") refs = JSON.parse(localStorage.getItem("furqan-reader-bookmarks") || "[]");
+              else { const pos = JSON.parse(localStorage.getItem("furqan-reader-position") || "null"); if (pos) refs = [pos.chapter + ":" + pos.verse]; }
+            } catch {}
+            if (!Array.isArray(refs)) refs = [];
+            info(k === "bookmarks" ? c.bookmarks : c.resume, "");
+            for (const ref of refs) {
+              if (typeof ref !== "string" || !/^\d+:\d+$/.test(ref)) continue;
+              const [ch, v] = ref.split(":").map(Number);
+              if (!surahs[ch - 1] || v < 1 || v > surahs[ch - 1].ayahs) continue;
+              const link = document.createElement("a");
+              link.href = `/${lang}/${ch}/#verse-${v}`; link.textContent = ref; link.dir = "ltr";
+              link.style.cssText = "display:block;padding:.75rem;text-decoration:underline";
+              $("info-body").append(link);
+            }
+            if (!$("info-body").children.length) $("info-body").textContent = lang === "fa" ? "هنوز آیه‌ای ذخیره نشده است." : lang === "ar" ? "لا توجد آيات محفوظة بعد." : "No saved verses yet.";
+            return;
+          }
           info(
             k === "about"
               ? c.about

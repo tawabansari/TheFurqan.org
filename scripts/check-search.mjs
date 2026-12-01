@@ -1,4 +1,5 @@
 // Exercise generated Pagefind/WASM results and verify every published destination.
+import { splitOpening } from '../src/lib/reader.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -69,11 +70,11 @@ for(const lang of ['en','fa','ar']) for(const surah of surahs){
   for(const node of nodes){
     const v=Number(node.attribs.id.slice(6));
     const p=DomUtils.findOne(n=>n.attribs?.class==='quran-result-text',node.children);
-    assert.equal(DomUtils.textContent(p),master.get(`quran:${surah.number}:${v}`));
+    assert.equal(DomUtils.textContent(p),splitOpening(master.get(`quran:${surah.number}:${v}`),surah.number,v,master.get('quran:1:1')).text);
   }
   const json=JSON.parse(await fs.readFile(path.join(site,`data/quran/${surah.number}.json`),'utf8'));
   assert.equal(json.length,surah.ayahs);
-  assert.equal(json[0],master.get(`quran:${surah.number}:1`));
+  assert.equal(json[0],splitOpening(master.get(`quran:${surah.number}:1`),surah.number,1,master.get('quran:1:1')).text);
 }
 for(const record of editorial){
   const document=await doc(record.url);

@@ -1,0 +1,226 @@
+/* The Furqan reader: ink, ivory, and brass. Shared geometry across both themes. */
+body:has(.quran-reader) {
+  --reader-paper: #fcfbf7;
+  --reader-ink: #263b47;
+  --reader-brass: #806123;
+  --reader-hairline: #dfdcd1;
+  --reader-hover: #f0eee5;
+  --reader-panel: #fffefb;
+  --reader-focus: #f1eddf;
+  background: #f7f6f0;
+}
+html[data-theme="dark"] body:has(.quran-reader) {
+  --reader-paper: #101c2b;
+  --reader-ink: #eee9dc;
+  --reader-brass: #d2b579;
+  --reader-hairline: #293749;
+  --reader-hover: #172638;
+  --reader-panel: #152335;
+  --reader-focus: #1b2a3a;
+  background: #0e1927;
+}
+body:has(.quran-reader) .top { background: var(--reader-panel); border-color: var(--reader-hairline); }
+body:has(.quran-reader) .brand-arabic { color: var(--reader-brass); }
+.quran-reader { color: var(--reader-ink); }
+.quran-reader .reader-toolbar {
+  padding: .55rem .65rem;
+  background: var(--reader-panel);
+  border: 1px solid var(--reader-hairline);
+  border-top: 2px solid var(--reader-brass);
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 5px 15px #17232e07;
+  gap: .75rem;
+}
+.reader-toolbar .reader-modes {
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--reader-hairline);
+  background: var(--reader-paper);
+  border-radius: 9px;
+}
+.reader-toolbar .reader-modes button { border-radius: 6px; min-height: 40px; padding: .4rem .75rem; color: var(--muted); }
+.reader-toolbar .reader-modes button[aria-pressed="true"] {
+  background: #243c49;
+  color: #fff8e8;
+  box-shadow: inset 0 -2px #b59350;
+}
+html[data-theme="dark"] .reader-toolbar .reader-modes button[aria-pressed="true"] {
+  background: #d2b579; color: #152335; box-shadow: inset 0 -2px #a98b50;
+}
+#reader-jump { gap: .55rem; }
+#reader-jump label { color: var(--muted); font-size: .8rem; gap: .4rem; }
+#reader-jump #reader-surah, #reader-jump #reader-verse-input {
+  background: var(--reader-paper); border: 1px solid var(--reader-hairline);
+  border-radius: 7px; color: var(--reader-ink); min-height: 42px;
+  box-shadow: inset 0 1px 2px #00000003;
+}
+#reader-jump #reader-surah { font-size: .85rem; font-weight: 550; }
+#reader-jump #reader-verse-input { text-align: center; font-variant-numeric: tabular-nums; }
+#reader-jump > button { border-radius: 6px; color: var(--reader-brass); font-weight: 600; }
+.reader-toolbar [data-reader-open="reader-find"], .reader-toolbar [data-reader-open="reader-settings"] {
+  color: var(--reader-ink); border-radius: 7px; padding-inline: .75rem;
+}
+.reader-toolbar button:hover { background: var(--reader-hover); }
+.reader-toolbar [data-reader-open="reader-settings"] { border-inline-start: 1px solid var(--reader-hairline); border-radius: 0; }
+.quran-reader .reader-basmala {
+  display: flex; align-items: center; justify-content: center; gap: 1.25rem;
+  color: var(--reader-brass); margin: .55rem 0; padding: .45rem .5rem;
+  font-size: var(--reader-arabic-size); line-height: var(--reader-lines);
+}
+.reader-basmala::before, .reader-basmala::after {
+  content: ''; width: clamp(28px, 7vw, 96px); height: 1px;
+  background: linear-gradient(90deg, transparent, var(--reader-brass)); flex-shrink: 0; opacity: .6;
+}
+.reader-basmala::after { transform: rotate(180deg); }
+.quran-reader .chapter-verses .reader-verse {
+  border-top: 0; border-bottom: 1px solid var(--reader-hairline);
+  padding: var(--reader-gap) .9rem;
+  position: relative; border-radius: 0;
+  transition: background-color 160ms ease;
+}
+.quran-reader .chapter-verses .reader-verse:first-child { border-top: 1px solid var(--reader-hairline); }
+.quran-reader .chapter-verses .reader-verse:target,
+.quran-reader .chapter-verses .reader-verse[data-selected="true"] {
+  background: var(--reader-focus); box-shadow: inset -3px 0 var(--reader-brass); border-radius: 0 5px 5px 0;
+}
+.quran-reader .chapter-verses .reader-verse:target .verse-reference { background: var(--reader-brass); color: var(--reader-panel); }
+.quran-reader .verse-actions { min-height: 44px; gap: .25rem; }
+.quran-reader .verse-actions .verse-reference {
+  display: inline-flex; justify-content: center; align-items: center;
+  min-width: 56px; min-height: 36px; padding: .25rem .65rem;
+  border: 1px solid var(--reader-hairline); border-inline-start: 2px solid var(--reader-brass);
+  border-radius: 7px 2px 7px 2px; background: var(--reader-panel);
+  font-family: var(--font-body); font-size: .85rem; line-height: 1.2;
+  font-weight: 550; font-variant-numeric: tabular-nums; letter-spacing: .025em;
+  color: var(--reader-brass); text-decoration: none;
+}
+.quran-reader .verse-actions .verse-reference:hover { border-color: var(--reader-brass); }
+.quran-reader .verse-actions .verse-icon {
+  color: #67737b; border: 1px solid transparent; border-radius: 7px;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+html[data-theme="dark"] .quran-reader .verse-actions .verse-icon { color: #99a8b8; }
+.quran-reader .verse-actions .verse-icon:hover,
+.quran-reader .verse-actions .verse-icon:focus-visible,
+.quran-reader .verse-actions .verse-icon[aria-pressed="true"] {
+  color: var(--reader-brass); border-color: var(--reader-hairline); background: var(--reader-panel);
+}
+.quran-reader .verse-icon svg { width: 18px; height: 18px; stroke-width: 1.55; }
+.quran-reader .pdf-icon { border-radius: 3px; font-size: .65rem; }
+.quran-reader .quran-result-text {
+  color: var(--reader-ink); padding-inline: .15rem; margin-block: .45rem .25rem;
+  font-synthesis: none; text-rendering: optimizeLegibility;
+}
+body:has(.quran-reader) dialog[id^="reader-"] {
+  color: var(--reader-ink); background: var(--reader-panel);
+  border-color: var(--reader-hairline); border-radius: 12px;
+}
+#reader-settings .dialog-head { background: var(--reader-panel); border-bottom: 1px solid var(--reader-hairline); padding-bottom: .7rem; }
+#reader-settings .reader-setting { margin-block: 1.25rem; }
+#reader-settings .reader-setting output { color: var(--reader-brass); font-variant-numeric: tabular-nums; }
+#reader-settings input[type="range"] { accent-color: var(--reader-brass); }
+#reader-settings select { background: var(--reader-paper); border: 1px solid var(--reader-hairline); border-radius: 6px; padding: .45rem; }
+#reader-settings #reader-reset { border: 1px solid var(--reader-hairline); border-radius: 7px; color: var(--reader-brass); }
+.reader-chapter-list button { border-radius: 6px; }
+.reader-chapter-list button:hover, .reader-copy-options button:not(:disabled):hover { background: var(--reader-hover); }
+.reader-chapter-list button[aria-current] { color: var(--reader-brass); background: var(--reader-focus); }
+.quran-reader .reader-bottom { border: 0; padding-top: .5rem; }
+.quran-reader .reader-bottom a { border-radius: 6px; color: var(--reader-brass); }
+@media (max-width: 700px) {
+  .quran-reader .reader-toolbar { gap: .35rem; padding: .4rem .5rem; }
+  .reader-toolbar .reader-modes button { padding-inline: .55rem; font-size: .8rem; }
+  .reader-toolbar [data-reader-open="reader-settings"] { border: 0; padding-inline: .3rem; }
+  #reader-jump { gap: .35rem; }
+  .quran-reader .reader-basmala { gap: .65rem; }
+  .quran-reader .chapter-verses .reader-verse { padding-inline: .25rem; }
+  .quran-reader .verse-actions .verse-reference { min-width: 50px; padding-inline: .5rem; }
+  body:has(.quran-reader) #reader-settings { border-radius: 12px 12px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quran-reader *, #reader-settings * { transition: none !important; }
+}
+@media print {
+  .quran-reader .quran-result-text, .quran-reader .reader-basmala { color: black; }
+  .quran-reader .chapter-verses .reader-verse:target { background: white; box-shadow: none; }
+}
+
+/* A verse gains an identifying mark without tinting its text or background. */
+.quran-reader .chapter-verses .reader-verse:target,
+.quran-reader .chapter-verses .reader-verse[data-active="true"] {
+  background: transparent; box-shadow: none; border-radius: 0;
+}
+.quran-reader .chapter-verses .reader-verse:target .verse-reference,
+.quran-reader .chapter-verses .reader-verse[data-active="true"] .verse-reference {
+  background: var(--reader-panel); color: var(--reader-brass);
+  border-color: var(--reader-brass); box-shadow: inset 0 -2px var(--reader-brass);
+  position: relative;
+}
+.quran-reader .reader-verse[data-active="true"] .verse-reference::after,
+.quran-reader .reader-verse:target .verse-reference::after {
+  content: ''; position: absolute; right: -10px; top: calc(50% - 2px);
+  width: 4px; height: 4px; background: var(--reader-brass); transform: rotate(45deg);
+}
+.quran-reader .reader-verse:focus-visible { outline: 1px dashed var(--reader-brass); outline-offset: -2px; }
+.quran-reader .verse-actions .verse-icon {
+  border-color: var(--reader-hairline); background: var(--reader-panel);
+  width: 38px; height: 38px; min-height: 38px; border-radius: 9px;
+  margin-inline: 3px; box-shadow: 0 1px 2px #00000005;
+}
+.quran-reader .verse-actions .verse-icon svg { width: 19px; height: 19px; stroke-width: 1.6; }
+.quran-reader .verse-actions .verse-icon:hover,
+.quran-reader .verse-actions .verse-icon:focus-visible { border-color: var(--reader-brass); box-shadow: inset 0 -2px var(--reader-brass); }
+.quran-reader .verse-actions .verse-icon[aria-pressed="true"] svg { fill: var(--reader-focus); stroke: var(--reader-brass); }
+#reader-navigation .reader-chapter-list button {
+  display:flex; flex-direction:row; direction:rtl; align-items:center;
+  justify-content:space-between; gap:1rem; min-height:68px; padding:.65rem .7rem;
+}
+#reader-navigation .reader-chapter-list button span { float:none; }
+#reader-navigation .chapter-picker-arabic { display:flex; align-items:center; gap:.75rem; color:var(--reader-ink); }
+#reader-navigation .chapter-picker-number { min-width:2rem; font-size:.8rem; color:var(--reader-brass); font-variant-numeric:tabular-nums; }
+#reader-navigation .chapter-picker-arabic strong { font-family:var(--font-arabic); font-weight:550; }
+#reader-navigation .chapter-picker-local { display:flex; flex-direction:column; text-align:left; align-items:flex-start; }
+#reader-navigation .chapter-picker-local strong { font-size:.85rem; font-weight:500; color:var(--reader-ink); }
+#reader-navigation .chapter-picker-local small { font-size:.75rem; color:var(--muted); }
+@media (pointer:coarse) { .quran-reader .verse-actions .verse-icon { width:44px; height:44px; min-height:44px; margin-inline:0; } }
+@media (max-width:700px) { .quran-reader .verse-actions .verse-icon { width:44px; height:44px; min-height:44px; margin-inline:0; } }
+@media print { .quran-reader .verse-reference::after { display:none; } }
+
+/* The colored font preserves whole-word shaping; no text or marks are rewritten. */
+@font-face {
+  font-family: "Furqan Quran";
+  src: url("/fonts/FurqanQuran.woff2") format("woff2");
+  font-display: swap;
+}
+@font-palette-values --reader-marks-light {
+  font-family: "Furqan Quran";
+  override-colors: 0 #9b4938;
+}
+@font-palette-values --reader-marks-dark {
+  font-family: "Furqan Quran";
+  override-colors: 0 #d99986;
+}
+body:has(.quran-reader) { --reader-arabic-ink: #49382c; }
+html[data-theme="dark"] body:has(.quran-reader) { --reader-arabic-ink: #d8be83; }
+.quran-reader .quran-result-text, .quran-reader .reader-basmala {
+  font-family: "Furqan Quran", "Amiri Quran", serif;
+  color: var(--reader-arabic-ink);
+  font-palette: --reader-marks-light;
+}
+html[data-theme="dark"] .quran-reader :is(.quran-result-text, .reader-basmala) { font-palette: --reader-marks-dark; }
+.quran-reader[data-colored-marks="false"] :is(.quran-result-text, .reader-basmala) { font-family: "Amiri Quran", serif; }
+/* Enable only after the saved theme and initial reader preferences are applied. */
+html.reader-colors-ready body:has(.quran-reader),
+html.reader-colors-ready body:has(.quran-reader) *,
+html.reader-colors-ready body:has(.quran-reader) *::before,
+html.reader-colors-ready body:has(.quran-reader) *::after {
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, font-palette 150ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.reader-colors-ready body:has(.quran-reader),
+  html.reader-colors-ready body:has(.quran-reader) *,
+  html.reader-colors-ready body:has(.quran-reader) *::before,
+  html.reader-colors-ready body:has(.quran-reader) *::after { transition: none !important; }
+}
+@media print {
+  .quran-reader :is(.quran-result-text, .reader-basmala) { font-family: "Amiri Quran", serif; color: black; }
+}

@@ -1,28 +1,11 @@
 ---
-import Home from "../../../components/Home.astro";
-import { quranText } from "../../../lib/quran";
-import { searchCopy } from "../../../data/search-copy.mjs";
-import references from "../../../data/references.json";
-import { copy } from "../../../data/locales";
+import Home from '../../../components/Home.astro';
+import Reader from '../../../components/Reader.astro';
+import surahs from '../../../data/surahs.json';
 export function getStaticPaths() {
-  return ["en", "fa", "ar"].flatMap((lang) =>
-    references.map(([ch, v]) => ({
-      params: { lang, chapter: String(ch), verse: String(v) },
-    })),
-  );
+ return ['en','fa','ar'].flatMap(lang=>surahs.flatMap(s=>Array.from({length:s.ayahs},(_,i)=>({params:{lang,chapter:String(s.number),verse:String(i+1)},props:{surah:s,verse:i+1}}))));
 }
-const lang = Astro.params.lang as "en" | "fa" | "ar";
-const { chapter, verse } = Astro.params;
-const title = `${copy[lang].verse} ${chapter}:${verse}`;
+const {lang} = Astro.params;
+const {surah,verse}=Astro.props;
 ---
-
-<Home lang={lang} pageTitle={title}>
-  <article class="reading-page">
-    <h1>{title}</h1>
-    <p class="quran-result-text" lang="ar" dir="rtl">{quranText(`${chapter}:${verse}`)}</p>
-    <p class="note">{searchCopy[lang].noTranslation}</p>
-    <a class="primary" href={`/${lang}/${chapter}/#verse-${verse}`}>
-      {copy[lang].chapter} {chapter}
-    </a>
-  </article>
-</Home>
+<Home lang={lang} pageTitle={`${surah.number}:${verse}`}><Reader lang={lang} surah={surah} verse={verse}/></Home>
