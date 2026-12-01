@@ -3,7 +3,7 @@ import { createResearch } from "./research.mjs";
 import master from "../data/quran-uthmani.txt?raw";
 import surahs from "../data/surahs.json";
 import { parseMaster } from "./quran-data.mjs";
-// Preserve the supplied Tanzil Uthmani Minimal master verbatim.
+// Preserve the supplied Tanzil Uthmani master verbatim.
 const verses = parseMaster(master, surahs);
 export const research = createResearch(catalog, verses);
 export function quranText(reference: string, excerpt?: string): string {
