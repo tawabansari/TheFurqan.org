@@ -1086,3 +1086,5 @@ select,
   scroll-margin-top: 2rem;
 }
 #search-more, #search-retry { min-height: 44px; margin-block: 0.75rem; }
+
+.research-search-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:.75rem;margin-block:.75rem}.research-search-controls label{display:grid;gap:.3rem;min-width:0}.research-search-controls select{width:100%;min-width:0;font-size:1rem}

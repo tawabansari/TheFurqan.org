@@ -46,8 +46,8 @@ alone is not proof of complementary meaning. No automatic inference is enabled.
 - `searchDocuments()`: published records explicitly labeled translation,
   reflection or editorial. Arabic remains in the existing original-text index.
 
-The search adapter is ready for future index integration; these empty records
-are not yet exposed in the current search UI. On Arabic pages, future quotation
+Published research records now feed the generated search corpus. The registry
+is empty until migration; test fixtures are never published. On Arabic pages, future quotation
 rendering should show original text and separately labeled commentary, without
 an Arabic translation beneath the original.
 
@@ -63,3 +63,27 @@ history, cross-site synchronization and review dashboards are future work.
 `npm run check:research` validates the real master and registry before development
 and production builds. `npm test` checks layer separation, draft exclusion,
 references, exact excerpts, translation uniqueness and relationship review.
+
+
+## Research search
+
+The browser searches generated local corpora (Arabic verses and published
+editorial/research records), avoiding language-locking in a single Pagefind
+instance. Existing Pagefind output remains generated for compatibility and
+validation. Matching uses normalized whole words, or an exact normalized phrase;
+typo suggestions require an explicit reader selection. Original display text is
+never normalized. Larger future corpora should be sharded/lazily indexed while
+preserving the same ranking contract.
+
+Content language is independent of interface language; original Arabic remains
+available in every language view. Separate layer filtering can restrict results
+to Arabic, translation, reflection or editorial writing. Reference navigation
+intentionally bypasses filters. Search settings survive copied URLs and interface
+language changes. Exact titles precede phrase/word matches; language preference
+breaks ties. Explore connections opts into reviewed aliases and published,
+reviewed, directional verse edges. Exact-phrase mode does not expand connections.
+
+All required corpus downloads must succeed before results are shown. Failures
+have an explicit retry path; rejected caches are cleared. No AI requests or
+external search services are used. Published non-translation research must
+provide a local `url`; translations default to the corresponding verse anchor.

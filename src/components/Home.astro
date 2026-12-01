@@ -315,6 +315,7 @@ const icon = {
               {s}
             </button>
           ))}
+          <button class="chip" data-filter="6" data-hint={c.searchHint} aria-pressed="false">{sc.principle}</button>
         </div>
         <input
           id="query"
@@ -325,6 +326,11 @@ const icon = {
           aria-label={c.search}
           autocomplete="off"
         />
+        <div class="research-search-controls">
+          <label>{sc.language}<select id="contentLanguage"><option value="all">{sc.allLanguages}</option><option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option></select></label>
+          <label>{sc.layer}<select id="layer"><option value="">{sc.allLayers}</option><option value="arabic">{sc.arabic}</option><option value="translation">{sc.translation}</option><option value="reflection">{sc.reflection}</option><option value="editorial">{sc.editorial}</option></select></label>
+          <label>{sc.mode}<select id="mode"><option value="text">{sc.textMode}</option><option value="connections">{sc.connectionsMode}</option></select></label>
+        </div>
         <label class="search-exact"><input id="search-exact" type="checkbox" /> {sc.exact}</label>
         <p id="search-status" class="note" role="status">{sc.scope}</p>
         <p id="search-suggestion" class="note" role="status"></p>

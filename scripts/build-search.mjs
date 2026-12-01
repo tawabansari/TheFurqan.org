@@ -4,7 +4,7 @@ import * as pagefind from 'pagefind';
 import { searchRecords } from './search-records.mjs';
 import { normalize } from '../src/lib/search-core.mjs';
 
-const {quran,editorial,catalog,root} = await searchRecords();
+const {quran,editorial,catalog,relationships,root} = await searchRecords();
 const output = path.join(root,'public/_search');
 await fs.mkdir(output,{recursive:true});
 try {
@@ -32,9 +32,10 @@ try {
     }
     await fs.writeFile(path.join(output,`vocabulary-${lang}.json`), JSON.stringify([...words].sort((a,b)=>b[1]-a[1]).slice(0,12000)));
   }
+  await fs.writeFile(path.join(output,'research-records.json'),JSON.stringify(editorial));
   const activeIds = new Set(catalog.entities.flatMap(e=>e.recordIds));
   await fs.writeFile(path.join(output,'catalog.json'),JSON.stringify({
-    ...catalog, records:[...quran,...editorial].filter(r=>activeIds.has(r.id)),
+    ...catalog, relationships, languages, records:[...quran,...editorial].filter(r=>activeIds.has(r.id)),
     availability:Object.fromEntries(languages.map(lang=>[lang,{quran:quran.length,article:editorial.filter(r=>r.lang===lang).length,root:0,term:0,topic:0,commentary:0}]))
   }));
   console.log(`Search ready: ${quran.length} Quran verses and ${editorial.length} editorial passages; ${catalog.entities.length} reviewed concepts.`);
