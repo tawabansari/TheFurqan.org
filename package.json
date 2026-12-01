@@ -8,10 +8,11 @@
     "build": "astro build",
     "preview": "astro preview",
     "search:index": "node scripts/build-search.mjs",
-    "predev": "npm run search:index",
-    "prebuild": "npm run search:index",
+    "predev": "npm run check:research && npm run search:index",
+    "prebuild": "npm run check:research && npm run search:index",
     "test": "node --test tests/*.test.mjs",
-    "check:search": "node scripts/check-search.mjs"
+    "check:search": "node scripts/check-search.mjs",
+    "check:research": "node scripts/check-research.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

@@ -1,8 +1,11 @@
+import catalog from "../data/research/catalog.json";
+import { createResearch } from "./research.mjs";
 import master from "../data/quran-uthmani.txt?raw";
 import surahs from "../data/surahs.json";
 import { parseMaster } from "./quran-data.mjs";
 // Preserve the supplied Tanzil Uthmani Minimal master verbatim.
 const verses = parseMaster(master, surahs);
+export const research = createResearch(catalog, verses);
 export function quranText(reference: string, excerpt?: string): string {
   const text = verses.get(reference);
   if (!text) throw new Error(`Unknown Quran verse ${reference}`);
